@@ -1,0 +1,96 @@
+@import url('https://fonts.googleapis.com/css2?family=Ballet:opsz@16..72&family=Parisienne&family=Great+Vibes&display=swap');
+
+body {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image: url('images/bgg.jpeg');
+    background-size: 400px;
+    background-position: center;
+    overflow: hidden;
+}
+
+.paper {
+    border: 1px solid rgb(61, 60, 60);
+    position: absolute;
+    background-image: url('images/bg.jpeg');
+    background-size: 500px;
+    background-position: center;
+    padding: 20px 100px;
+    box-shadow: 1px 15px 20px rgba(0,0,0,0.5);
+    cursor: grab;
+    touch-action: none;
+}
+
+.paper.heart {
+    width: 150px;
+    height: 150px;
+    padding: 0;
+    border-radius: 50%;
+}
+
+.paper.image {
+    padding: 10px;
+}
+
+.paper.images p {
+    font-size: 25px;
+}
+
+.paper.happy {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 30px 60px;
+}
+
+.paper.happy p {
+    font-size: 40px;
+}
+
+img {
+    max-height: 200px;
+    width: 100%;
+    user-select: none;
+    pointer-events: none;
+}
+
+p {
+    font-family: 'Ballet', cursive;
+    font-size: 45px;
+    opacity: 0.8;
+    user-select: none;
+}
+
+/* FINAL MESSAGE */
+#final-message {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.8);
+    font-family: 'Great Vibes', cursive;
+    font-size: 60px;
+    color: #0f0f0f;
+    opacity: 0;
+    transition: opacity 2s ease, transform 1.5s ease;
+    z-index: 9999;
+    pointer-events: none;
+    text-align: center;
+}
+
+/* Hearts */
+@keyframes fall {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(110vh); opacity: 0; }
+}
+
+.heart-particle {
+  position: fixed;
+  top: -50px;
+  pointer-events: none;
+  z-index: 9999;
+  animation: fall 3s linear forwards;
+}
+
