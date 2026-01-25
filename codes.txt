@@ -1,0 +1,271 @@
+@import url('https://fonts.googleapis.com/css2?family=Ballet:opsz@16..72&family=Parisienne&family=Great+Vibes&display=swap');
+
+body {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-image: url('images/bgg.jpeg');
+    background-size: 400px;
+    background-position: center;
+    overflow: hidden;
+}
+
+.paper {
+    border: 1px solid rgb(61, 60, 60);
+    position: absolute;
+    background-image: url('images/bg.jpeg');
+    background-size: 500px;
+    background-position: center;
+    padding: 20px 100px;
+    box-shadow: 1px 15px 20px rgba(0,0,0,0.5);
+    cursor: grab;
+    touch-action: none;
+}
+
+.paper.heart {
+    width: 150px;
+    height: 150px;
+    padding: 0;
+    border-radius: 50%;
+}
+
+.paper.image {
+    padding: 10px;
+}
+
+.paper.images p {
+    font-size: 25px;
+}
+
+.paper.happy {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 30px 60px;
+}
+
+.paper.happy p {
+    font-size: 40px;
+}
+
+img {
+    max-height: 200px;
+    width: 100%;
+    user-select: none;
+    pointer-events: none;
+}
+
+p {
+    font-family: 'Ballet', cursive;
+    font-size: 45px;
+    opacity: 0.8;
+    user-select: none;
+}
+
+/* FINAL MESSAGE */
+#final-message {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.8);
+    font-family: 'Great Vibes', cursive;
+    font-size: 60px;
+    color: #0f0f0f;
+    opacity: 0;
+    transition: opacity 2s ease, transform 1.5s ease;
+    z-index: 9999;
+    pointer-events: none;
+    text-align: center;
+}
+
+/* Hearts */
+@keyframes fall {
+  0% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(110vh); opacity: 0; }
+}
+
+.heart-particle {
+  position: fixed;
+  top: -50px;
+  pointer-events: none;
+  z-index: 9999;
+  animation: fall 3s linear forwards;
+}
+
+
+
+
+
+document.addEventListener('DOMContentLoaded', function() {
+
+    var highestZ = 1;
+    var music = document.getElementById("background-music");
+    var musicStarted = false;
+
+    // --- Hearts effect ---
+    function spawnHearts() {
+        var heart = document.createElement('div');
+        heart.textContent = '💖';
+        heart.className = 'heart-particle';
+        heart.style.left = Math.random() * window.innerWidth + 'px';
+        heart.style.fontSize = (15 + Math.random() * 25) + 'px';
+        heart.style.animationDuration = (2 + Math.random() * 3) + 's';
+        document.body.appendChild(heart);
+        setTimeout(function() { heart.remove(); }, 4000);
+    }
+
+    setInterval(spawnHearts, 300);
+
+    // --- Final message ---
+    function showFinalMessage() {
+        var msg = document.getElementById("final-message");
+        if (msg) {
+            msg.style.opacity = 1;
+            msg.style.transform = 'translate(-50%, -50%) scale(1)';
+        }
+    }
+
+    setTimeout(showFinalMessage, 25 * 1000);
+
+    // --- Dragging papers ---
+    function Paper(paper) {
+        this.holdingPaper = false;
+        this.prevMouseX = 0;
+        this.prevMouseY = 0;
+        this.currentPaperX = 0;
+        this.currentPaperY = 0;
+
+        var self = this;
+
+        function startDrag(x, y) {
+            self.holdingPaper = true;
+            paper.style.zIndex = highestZ++;
+            self.prevMouseX = x;
+            self.prevMouseY = y;
+
+            // 🎵 start music on first interaction
+            if (!musicStarted) {
+                music.play().catch(function(){});
+                musicStarted = true;
+            }
+        }
+
+        function move(x, y) {
+            var dx = x - self.prevMouseX;
+            var dy = y - self.prevMouseY;
+
+            self.currentPaperX += dx;
+            self.currentPaperY += dy;
+
+            // ✅ ROTATION REMOVED HERE
+            paper.style.transform =
+                'translate(' + self.currentPaperX + 'px,' + self.currentPaperY + 'px)';
+
+            self.prevMouseX = x;
+            self.prevMouseY = y;
+        }
+
+        paper.addEventListener('mousedown', function(e) {
+            startDrag(e.clientX, e.clientY);
+        });
+
+        paper.addEventListener('touchstart', function(e) {
+            var t = e.touches[0];
+            startDrag(t.clientX, t.clientY);
+        });
+
+        document.addEventListener('mousemove', function(e) {
+            if (!self.holdingPaper) return;
+            move(e.clientX, e.clientY);
+        });
+
+        document.addEventListener('touchmove', function(e) {
+            if (!self.holdingPaper) return;
+            var t = e.touches[0];
+            move(t.clientX, t.clientY);
+        });
+
+        window.addEventListener('mouseup', function() {
+            self.holdingPaper = false;
+        });
+
+        window.addEventListener('touchend', function() {
+            self.holdingPaper = false;
+        });
+    }
+
+    var papers = document.querySelectorAll('.paper');
+    for (var i = 0; i < papers.length; i++) {
+        new Paper(papers[i]);
+    }
+
+});
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dragging Papers</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <audio id="background-music" loop>
+    <source src="music/song.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Papers -->
+  <div class="paper heart">
+    <img src="images/heart.webp" alt="Heart">
+  </div>
+
+  <div class="paper image">
+    <img src="images/us.jpeg" alt="Us">
+  </div>
+
+  <div class="paper">
+    <p>The love of my life...°｡⋆♡</p>
+  </div>
+
+  <div class="paper images">
+    <p>and I fell in Love with you💓</p>
+    <img src="images/1.jpeg" alt="1">
+  </div>
+
+  <div class="paper image">
+    <img src="images/2.jpeg" alt="2">
+  </div>
+
+  <div class="paper image">
+    <p>How can someone be so cute?!˚.🎀༘⋆</p>
+    <img src="images/3.jpeg" alt="3">
+  </div>
+
+  <div class="paper">
+    <p>You are my favourite person</p>
+  </div>
+
+  <div class="paper image">
+    <img src="images/her.jpeg" alt="Her">
+  </div>
+
+  <div class="paper happy">
+    <p>happy birthday babyyyyyyyyy!!✧₊⁺🕯⋆.˚୨ৎ</p>
+  </div>
+
+  <div class="paper">
+    <p>Drag the paper to move♡</p>
+  </div>
+
+  <!-- Final message -->
+  <div id="final-message">I love you, always 💖</div>
+
+  <script src="script.js"></script>
+</body>
+</html>
